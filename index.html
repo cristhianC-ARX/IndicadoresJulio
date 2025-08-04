@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuadro de Indicadores - Tabla Unificada</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fff 0%, #fff5f0 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .dashboard {
+            max-width: 1800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(255, 165, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #ff8c00 0%, #ffa500 100%);
+            color: white;
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .table-container {
+            padding: 30px;
+            overflow-x: auto;
+        }
+        
+        .indicators-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(255, 165, 0, 0.1);
+        }
+        
+        .table-header {
+            background: linear-gradient(135deg, #ffa500 0%, #ff8c00 100%);
+            color: white;
+        }
+        
+        .table-header th {
+            padding: 20px 12px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1em;
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+        }
+        
+        .table-header th:last-child {
+            border-right: none;
+        }
+        
+        .table-header th:first-child {
+            text-align: left;
+            min-width: 200px;
+        }
+        
+        .quarter-header {
+            background: rgba(255, 255, 255, 0.2);
+            font-size: 0.9em;
+            font-weight: normal;
+        }
+        
+        .table-body tr {
+            border-bottom: 1px solid #f0f0f0;
+            transition: background-color 0.2s ease;
+        }
+        
+        .table-body tr:hover {
+            background-color: #fff8f0;
+        }
+        
+        .table-body tr:nth-child(even) {
+            background-color: #fafafa;
+        }
+        
+        .table-body tr:nth-child(even):hover {
+            background-color: #fff8f0;
+        }
+        
+        .table-body td {
+            padding: 18px 12px;
+            vertical-align: top;
+            border-right: 1px solid #f0f0f0;
+        }
+        
+        .table-body td:last-child {
+            border-right: none;
+        }
+        
+        .category-cell {
+            font-weight: bold;
+            color: #333;
+            min-width: 200px;
+        }
+        
+        .category-icon {
+            margin-right: 8px;
+            font-size: 1.2em;
+        }
+        
+        .meta-cell {
+            text-align: center;
+            min-width: 120px;
+            font-size: 0.9em;
+        }
+        
+        .percentage-cell {
+            text-align: center;
+            min-width: 100px;
+        }
+        
+        .progress-container {
+            margin-top: 8px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e9ecef;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ffa500, #ff8c00);
+            transition: width 0.3s ease;
+        }
+        
+        .percentage-text {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 0.95em;
+        }
+        
+        .status-cell {
+            text-align: center;
+            min-width: 130px;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+        
+        .status-in-progress {
+            background: #fff3cd;
+            color: #856404;
+            border: 2px solid #ffeaa7;
+        }
+        
+        .status-pending {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+        
+        .status-initiated {
+            background: #e2e3e5;
+            color: #383d41;
+            border: 2px solid #d6d8db;
+        }
+        
+        .observations-cell {
+            min-width: 350px;
+            line-height: 1.6;
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .warning {
+            color: #ff6b00;
+            font-weight: bold;
+        }
+        
+        .completed-text {
+            color: #28a745;
+            font-weight: bold;
+        }
+        
+        .date-info {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 5px;
+            padding: 8px;
+            margin-top: 8px;
+            font-size: 0.85em;
+            color: #856404;
+        }
+        
+        /* Separadores visuales entre Q4 y Q1 */
+        .q4-section {
+            border-right: 3px solid #ffa500;
+        }
+        
+        .q1-section {
+            background: rgba(255, 165, 0, 0.05);
+        }
+        
+        @media (max-width: 1400px) {
+            .table-container {
+                padding: 20px;
+            }
+            
+            .indicators-table {
+                font-size: 0.85em;
+            }
+            
+            .table-header th,
+            .table-body td {
+                padding: 12px 8px;
+            }
+        }
+        
+        @media (max-width: 1000px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .table-container {
+                padding: 15px;
+            }
+            
+            .indicators-table {
+                font-size: 0.8em;
+            }
+            
+            .table-header th,
+            .table-body td {
+                padding: 10px 6px;
+            }
+            
+            .category-cell,
+            .observations-cell {
+                min-width: 150px;
+            }
+            
+            .status-badge {
+                font-size: 0.7em;
+                padding: 4px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <div class="header">
+            <h1>📊  Indicadores</h1>
+            <p>L10</p>
+        </div>
+        
+        <div class="table-container">
+            <table class="indicators-table">
+                <thead class="table-header">
+                    <tr>
+                        <th rowspan="2">📊 CATEGORÍA / INDICADOR</th>
+                        <th colspan="3" class="q4-section">Q4 - Julio </th>
+                        <th colspan="3" class="q1-section">Q1 - Agosto</th>
+                        <th rowspan="2">📝 OBSERVACIONES</th>
+                    </tr>
+                    <tr class="quarter-header">
+                        <th class="q4-section">🎯 META Q4</th>
+                        <th class="q4-section">📈 ESTADO (%)</th>
+                        <th class="q4-section">✅ ESTADO</th>
+                        <th class="q1-section">🎯 META Q1</th>
+                        <th class="q1-section">📈 ESTADO (%)</th>
+                        <th class="q1-section">✅ ESTADO</th>
+                    </tr>
+                </thead>
+                <tbody class="table-body">
+                    <tr>
+                        <td class="category-cell">
+                            <span class="category-icon">🖥️</span>
+                            FUNCIONAMIENTO DE SISTEMAS
+                        </td>
+                        <td class="meta-cell q4-section">100% Operativo</td>
+                        <td class="percentage-cell q4-section">
+                            <div class="percentage-text">95%</div>
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 95%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="status-cell q4-section">
+                            <span class="status-badge status-completed">Operativo</span>
+                        </td>
+                        <td class="meta-cell q1-section">Optimización</td>
+                        <td class="percentage-cell q1-section">
+                            <div class="percentage-text">5%</div>
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 5%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="status-cell q1-section">
+                            <span class="status-badge status-initiated">Iniciando</span>
+                        </td>
+                        <td class="observations-cell">
+                            <strong>Q4:</strong> En Odoo se tuvo un inconveniente con los DNS que identificaban al sitio como no seguro. Al día de hoy lunes ya se encuentran funcionando sin problemas.<br><br>
+                            <strong>Q1:</strong> En iniciación
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="category-cell">
+                            <span class="category-icon">🌐</span>
+                            CONECTIVIDAD ESTABLE
+                        </td>
+                        <td class="meta-cell q4-section">50 Mbps</td>
+                        <td class="percentage-cell q4-section">
+                            <div class="percentage-text">90%</div>
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 90%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="status-cell q4-section">
+                            <span class="status-badge status-completed">Estable</span>
+                        </td>
+                        <td class="meta-cell q1-section">Optimización</td>
+                        <td class="percentage-cell q1-section">
+                            <div class="percentage-text">5%</div>
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 5%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="status-cell q1-section">
+                            <span class="status-badge status-initiated">Iniciando</span>
+                        </td>
+                        <td class="observations-cell">
+                            <strong>Q4:</strong> Las sedes cuentan con internet estable con velocidad contratada de 50 Mbps. Velocidad actual en cada agencia: 45 Mbps.<br><br>
+                            <strong>Q1:</strong> En iniciación
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="category-cell">
+                            <span class="category-icon">📹</span>
+                            Transformador Cámaras Escuintla
+                        </td>
+                        <td class="meta-cell q4-section">Adquisición</td>
+                        <td class="percentage-cell q4-section">
+                            <div class="percentage-text">25%</div>
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 25%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="status-cell q4-section">
+                            <span class="status-badge status-in-progress">En Proceso</span>
+                        </td>
+                        <td class="meta-cell q1-section">Instalación</td>
+                        <td class="percentage-cell q1-section">
+                            <div class="percentage-text">25%</div>
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 25%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="status-cell q1-section">
+                            <span class="status-badge status-in-progress">Gestión</span>
+                        </td>
+                        <td class="observations-cell">
+                            Se buscaron opciones de venta en Guatemala pero no se encontraron. La única solución es importándolo de Amazon. Continúa la gestión de importación.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="category-cell">
+                            <span class="category-icon">👥</span>
+                            RECLUTAMIENTO - RRHH
+                        </td>
+                        <td class="meta-cell q4-section">3 Proyectos</td>
+                        <td class="percentage-cell q4-section">
+                            <div class="percentage-text">67%</div>
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 67%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="status-cell q4-section">
+                            <span class="status-badge status-in-progress">En Progreso</span>
+                        </td>
+                        <td class="meta-cell q1-section">Finalización</td>
+                        <td class="percentage-cell q1-section">
+                            <div class="percentage-text">67%</div>
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 67%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="status-cell q1-section">
+                            <span class="status-badge status-in-progress">Continuando</span>
+                        </td>
+                        <td class="observations-cell">
+                            2 de 3 subtareas completadas<br>
+                            <span class="warning">⚠️ Pendiente únicamente el proyecto reclutamiento Coope</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="category-cell">
+                            <span class="category-icon">💰</span>
+                            LOAN
+                        </td>
+                        <td class="meta-cell q4-section">Implementación</td>
+                        <td class="percentage-cell q4-section">
+                            <div class="percentage-text">80%</div>
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 80%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="status-cell q4-section">
+                            <span class="status-badge status-in-progress">Pruebas</span>
+                        </td>
+                        <td class="meta-cell q1-section">Confirmación</td>
+                        <td class="percentage-cell q1-section">
+                            <div class="percentage-text">80%</div>
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 80%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="status-cell q1-section">
+                            <span class="status-badge status-pending">Pendiente</span>
+                        </td>
+                        <td class="observations-cell">
+                            <strong>Q4:</strong> El día jueves se realizaron pruebas.<br><br>
+                            <strong>Q1:</strong> A espera únicamente de que los cambios solicitados estén efectuados para volver a reunirse con el personal correspondiente y confirmar que todo esté bien.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="category-cell">
+                            <span class="category-icon">📄</span>
+                            Generador de Cartas
+                        </td>
+                        <td class="meta-cell q4-section">Entrega</td>
+                        <td class="percentage-cell q4-section">
+                            <div class="percentage-text">90%</div>
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 90%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="status-cell q4-section">
+                            <span class="status-badge status-completed">Listo</span>
+                        </td>
+                        <td class="meta-cell q1-section">Capacitación</td>
+                        <td class="percentage-cell q1-section">
+                            <div class="percentage-text">90%</div>
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 90%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="status-cell q1-section">
+                            <span class="status-badge status-pending">Presentación</span>
+                        </td>
+                        <td class="observations-cell">
+                            <strong>Q4:</strong> Generador de cartas listo, pendiente reunirse con Emely para enseñarle a usarlo y firmar la carta de entrega.<br><br>
+                            <strong>Q1:</strong> Reunirse con Emely para presentarle y enseñarle a usarlo y que firme hoja de entrega.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="category-cell">
+                            <span class="category-icon">🔧</span>
+                            Módulo Reclutamiento
+                        </td>
+                        <td class="meta-cell q4-section">-</td>
+                        <td class="percentage-cell q4-section">
+                            <div class="percentage-text">-</div>
+                        </td>
+                        <td class="status-cell q4-section">
+                            <span class="status-badge status-initiated">N/A</span>
+                        </td>
+                        <td class="meta-cell q1-section">Entrega Final</td>
+                        <td class="percentage-cell q1-section">
+                            <div class="percentage-text">85%</div>
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 85%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="status-cell q1-section">
+                            <span class="status-badge status-pending">Reunión</span>
+                        </td>
+                        <td class="observations-cell">
+                            <strong>Q1:</strong> Reunirse con RRHH para conocer si tienen dudas aún con el módulo y si sí aclararlas a modo de que esté todo claro, y firmen carta de entrega.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="category-cell">
+                            <span class="category-icon">📹</span>
+                            Visita Agencias - Cámaras
+                        </td>
+                        <td class="meta-cell q4-section">-</td>
+                        <td class="percentage-cell q4-section">
+                            <div class="percentage-text">-</div>
+                        </td>
+                        <td class="status-cell q4-section">
+                            <span class="status-badge status-initiated">N/A</span>
+                        </td>
+                        <td class="meta-cell q1-section">Coordinación</td>
+                        <td class="percentage-cell q1-section">
+                            <div class="percentage-text">10%</div>
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 10%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="status-cell q1-section">
+                            <span class="status-badge status-pending">Planificación</span>
+                        </td>
+                        <td class="observations-cell">
+                            <strong>Q1:</strong> Acordar fechas con Augusto para que Kevin visite a las agencias con excepción de Escuintla ya que en Escuintla el tema pendiente es el transformador que aún no se tiene, pero las demás agencias sí pueden ser visitadas.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="category-cell">
+                            <span class="category-icon">👤</span>
+                            Usuarios y Accesos
+                        </td>
+                        <td class="meta-cell q4-section">-</td>
+                        <td class="percentage-cell q4-section">
+                            <div class="percentage-text">-</div>
+                        </td>
+                        <td class="status-cell q4-section">
+                            <span class="status-badge status-initiated">N/A</span>
+                        </td>
+                        <td class="meta-cell q1-section">Configuración</td>
+                        <td class="percentage-cell q1-section">
+                            <div class="percentage-text">50%</div>
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 50%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="status-cell q1-section">
+                            <span class="status-badge status-in-progress">Parcial</span>
+                        </td>
+                        <td class="observations-cell">
+                            <span class="completed-text">✅ Jefe Comercial: 100% completado</span><br>
+                            Gerente de Finanzas: Pendiente ingreso
+                            <div class="date-info">
+                                📅 Fecha programada: 8 de agosto, 2025
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
